@@ -168,8 +168,7 @@ const trekLayer = (id, nativeZoom, credit) => L.tileLayer(
     bounds: [[-90, -180], [90, 180]],
     attribution: 'NASA/JPL-Caltech Mars Trek &middot; ' + credit });
 const marsLayers = {
-  'MOLA shaded relief': trekLayer('Mars_MGS_MOLA_ClrShade_merge_global_463m', 6, 'MGS MOLA'),
-  'Viking color mosaic': trekLayer('Viking_MDIM21_ClrMosaic_global_232m', 7, 'Viking MDIM 2.1')
+  'MOLA shaded relief': trekLayer('Mars_MGS_MOLA_ClrShade_merge_global_463m', 6, 'MGS MOLA')
 };
 
 /* ---------------- maps ---------------- */
@@ -187,7 +186,6 @@ const maps = {
   })
 };
 L.control.layers(earthLayers, { 'Place labels': earthLabels }, { position: 'topright' }).addTo(maps.earth);
-L.control.layers(marsLayers, null, { position: 'topright' }).addTo(maps.mars);
 L.control.scale({ position: 'bottomleft', imperial: false }).addTo(maps.earth);
 // (Leaflet's scale bar assumes Earth's radius, so it is left off the Mars map.)
 
@@ -224,7 +222,7 @@ const fmt = (lat, lon) =>
 function popupHTML(s) {
   let h = `<div class="popup"><h3>${esc(s.name)}</h3>`;
   if (s.region) h += `<div class="region">${esc(s.region)}</div>`;
-  if (s.image) h += `<img src="${esc(s.image)}" alt="${esc(s.name)}">`;
+  if (/^(https?:\/\/|[\w\/.-]+\.(jpe?g|png|gif|webp)$)/i.test(s.image)) h += `<img src="${esc(s.image)}" alt="${esc(s.name)}">`;
   if (s.description) h += `<p>${esc(s.description)}</p>`;
   if (s.link) {
     // several papers: separate URLs (and their labels) with " | "
@@ -289,7 +287,7 @@ if (new URLSearchParams(location.search).has('coords')) {
   });
 }
 
-fetch(DATA_FILE, { cache: 'no-cache' })
+fetch(DATA_FILE + '?v=' + Date.now(), { cache: 'no-store' })   // always get the newest list
   .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
   .then(text => {
     parseCSV(text).forEach(row => {

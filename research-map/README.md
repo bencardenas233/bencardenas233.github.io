@@ -42,4 +42,4 @@ Visitors using the normal URL don't see this.
 ## Basemaps
 
 - Earth: Esri World Imagery and World Topo (switch with the layer button, top right)
-- Mars: NASA Mars Trek tiles: MOLA color shaded relief and the Viking MDIM 2.1 color mosaic
+- Mars: NASA Mars Trek MOLA color shaded relief
