@@ -271,6 +271,24 @@ function show(planet) {
 
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b.dataset.planet));
 
+/* ---------- coordinate picker: add ?coords to the URL, then click the map ---------- */
+if (new URLSearchParams(location.search).has('coords')) {
+  Object.entries(maps).forEach(([planet, map]) => {
+    map.getContainer().style.cursor = 'crosshair';
+    map.on('click', e => {
+      let lat = e.latlng.lat, lon = e.latlng.lng;
+      lon = ((lon + 180) % 360 + 360) % 360 - 180;           // wrap to -180..180
+      const csv = `${lat.toFixed(4)},${lon.toFixed(4)}`;
+      let html = `<div class="popup"><h3>Clicked point</h3>
+        <p>lat, lon for sites.csv:<br><b style="font-size:15px;user-select:all">${csv}</b></p>
+        <div class="coords">${fmt(lat, lon)}`;
+      if (planet === 'mars') html += ` &middot; ${(((lon % 360) + 360) % 360).toFixed(2)}°E`;
+      html += '</div></div>';
+      L.popup().setLatLng(e.latlng).setContent(html).openOn(map);
+    });
+  });
+}
+
 fetch(DATA_FILE, { cache: 'no-cache' })
   .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
   .then(text => {
