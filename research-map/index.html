@@ -101,6 +101,8 @@
   .popup p { margin: 0 0 6px; }
   .popup img { width: 100%; max-height: 160px; object-fit: cover; border-radius: 4px; margin: 4px 0 6px; }
   .popup a { color: var(--accent); font-weight: 600; }
+  .popup .papers { margin: 0 0 6px; padding-left: 16px; }
+  .popup .papers li { margin: 2px 0; }
   .popup .coords { color: var(--muted); font-size: 11px; }
 
   #status {
@@ -224,7 +226,13 @@ function popupHTML(s) {
   if (s.region) h += `<div class="region">${esc(s.region)}</div>`;
   if (s.image) h += `<img src="${esc(s.image)}" alt="${esc(s.name)}">`;
   if (s.description) h += `<p>${esc(s.description)}</p>`;
-  if (s.link) h += `<p><a href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.link_text || 'Read more')} &rarr;</a></p>`;
+  if (s.link) {
+    // several papers: separate URLs (and their labels) with " | "
+    const urls = s.link.split('|').map(x => x.trim()).filter(Boolean);
+    const labels = (s.link_text || '').split('|').map(x => x.trim());
+    h += '<ul class="papers">' + urls.map((u, i) =>
+      `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(labels[i] || 'Read more')}</a></li>`).join('') + '</ul>';
+  }
   h += `<div class="coords">${fmt(s.lat, s.lon)}</div></div>`;
   return h;
 }

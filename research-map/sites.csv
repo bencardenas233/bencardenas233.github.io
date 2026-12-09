@@ -1,13 +1,17 @@
 planet,name,lat,lon,region,description,image,link,link_text
-mars,Aeolis Dorsa,-6.0,152.5,Aeolis Dorsa region,Extensive inverted fluvial channel deposits and sedimentary ridges near the dichotomy boundary.,,,
-mars,Jezero crater,18.38,77.58,Jezero crater (Perseverance rover),Paleolake crater with a well-preserved delta; Mars 2020 Perseverance landing site.,,,
-mars,Gale crater,-5.37,137.81,Gale crater (Curiosity rover),Crater with a central stratified mound (Aeolis Mons / Mt. Sharp); MSL Curiosity field site.,,,
+mars,Aeolis Dorsa,-6.0,152.5,Aeolis Dorsa region,Inverted fluvial and deltaic deposits recording an ancient shoreline near the dichotomy boundary.,,https://doi.org/10.1130/B31567.1 | https://doi.org/10.1016/j.icarus.2018.08.009 | https://doi.org/10.1029/2022JE007390 | https://doi.org/10.1038/s41561-022-01058-2,"Cardenas et al. 2018, GSA Bulletin | Hughes et al. 2019, Icarus | Cardenas & Lamb 2022, JGR Planets | Cardenas et al. 2022, Nature Geoscience"
+mars,Jezero crater,18.38,77.58,Jezero crater (Perseverance rover),Paleolake crater with a well-preserved delta; Mars 2020 Perseverance landing site.,,https://doi.org/10.1016/j.icarus.2017.09.034,"Goudge et al. 2018, Icarus"
+mars,Gale crater,-5.37,137.81,Gale crater (Curiosity rover),Barform deposits of the Carolyn Shoemaker formation, and landforms from aspect-controlled exhumation of crater-filling strata.,,https://doi.org/10.2110/jsr.2022.032 | https://doi.org/10.1029/2023GL103618,"Cardenas et al. 2022, JSR | Cardenas & Stacey 2023, GRL"
+mars,Endeavour crater,-2.28,-5.23,Meridiani Planum (Opportunity rover),Bedrock chutes carved into the crater wall by dry rockfall.,,https://doi.org/10.1029/2025JE009007,"Kanine et al. 2026, JGR Planets"
 mars,Juventae Plateau,-4.6,-63.6,Plateau adjacent to Juventae Chasma,Light-toned layered deposits and inverted channels on the plateau surrounding Juventae Chasma.,,,
 mars,Ganges Plateau,-7.5,-49.5,Plateau adjacent to Ganges Chasma,Layered deposits on the plateau surrounding Ganges Chasma.,,,
-mars,Zhurong landing site,25.07,109.93,"Southern Utopia Planitia (Tianwen-1 / Zhurong rover)",Landing and traverse area of China's Zhurong rover.,,,
-earth,Fluvial ridges near Green River,38.82,-110.13,"Cedar Mountain and Morrison Formations, Utah, USA",Exhumed (inverted) fluvial channel-belt ridges; terrestrial analog for Martian sinuous ridges.,,,
-earth,Caspe Formation,41.23,-0.04,"Ebro Basin, Aragón, Spain",Miocene fluvial deposits with exhumed channel bodies.,,,
-earth,Ghost Ranch,36.33,-106.47,"Abiquiú, New Mexico, USA",Classic exposures of Triassic–Jurassic continental strata.,,,
-earth,North Loup River,41.75,-99.38,"Sand Hills, Nebraska, USA",Modern sandy braided river.,,,
-earth,Page Sandstone,36.91,-111.46,"Page, Arizona, USA",Jurassic eolian sandstone.,,,
-earth,Gulf of Mexico shelf (subsurface),28.6,-91.5,"US continental shelf, Gulf of Mexico",Buried shelf and fluvial deposits studied in the subsurface.,,,
+mars,Zhurong landing site,25.07,109.93,"Southern Utopia Planitia (Tianwen-1 / Zhurong rover)",Rover ground-penetrating radar images ancient coastal deposits.,,https://doi.org/10.1073/pnas.2422213122,"Li et al. 2025, PNAS"
+earth,Fluvial ridges near Green River,38.82,-110.13,"Cedar Mountain and Morrison Formations, Utah, USA",Exhumed river-channel belts of the Ruby Ranch Member; terrestrial analog for Martian sinuous ridges.,,https://doi.org/10.1111/sed.12765,"Cardenas et al. 2020, Sedimentology"
+earth,Guadalope-Matarranya fan,41.15,-0.15,"Ebro Basin, Aragón, Spain",Oligocene–Miocene megafan with exhumed channel ridges; analog for ridge-bearing fans on Mars.,,https://doi.org/10.1029/2021JE006993,"Hayden et al. 2021, JGR Planets"
+earth,Ghost Ranch,36.33,-106.47,"Abiquiú, New Mexico, USA",Jurassic Todilto Member carbonates and evaporites draped over antecedent dune topography.,,https://doi.org/10.1111/sed.12518,"Kocurek et al. 2019, Sedimentology"
+earth,White Sands,32.88,-106.33,"Tularosa Basin, New Mexico, USA",Active gypsum dune field; links dune height to cross-strata architecture.,,https://doi.org/10.2110/jsr.2020.138,"Zhao et al. 2021, JSR"
+earth,North Loup River,41.75,-99.38,"Sand Hills, Nebraska, USA",Subaqueous dune fields in a sandy river.,,https://doi.org/10.2110/jsr.2020.066,"Mason et al. 2020, JSR"
+earth,Page Sandstone,36.91,-111.46,"Page, Arizona, USA",Scour-fill dominated Jurassic eolian sandstone; also used to test Mars remote-sensing resolution limits.,,https://doi.org/10.2110/jsr.2019.41 | https://doi.org/10.1029/2019JE006191,"Cardenas et al. 2019, JSR | Cardenas et al. 2019, JGR Planets"
+earth,Lake Bonneville shorelines,40.75,-112.4,"Bonneville Basin, Utah, USA",Paleoshoreline erosion modeled at Mars-like rates and durations.,,https://doi.org/10.1029/2024JE008851,"Baran & Cardenas 2025, JGR Planets"
+earth,Texas coastal plain,29.95,-94.85,"Near the lower Trinity River, Texas Gulf Coast, USA",Tributary channel networks built by depositional processes.,,https://doi.org/10.1038/s41561-022-00900-x,"Swartz et al. 2022, Nature Geoscience"
+earth,Gulf of Mexico shelf (subsurface),28.6,-91.5,"US continental shelf, Gulf of Mexico",Buried channel belts in 3D seismic volumes used to test structural-tilt measurement on Mars.,,https://doi.org/10.1029/2025JE009482,"Cardenas et al. 2026, JGR Planets"
