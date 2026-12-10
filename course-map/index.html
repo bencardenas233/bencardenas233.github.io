@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course Video Sites</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root {
+    --ink: #1d2330;
+    --muted: #5d6677;
+    --line: #e2e5ea;
+    --bg: #ffffff;
+    --accent: #1e407c;          /* Penn State navy */
+    --earth: #2a7ab0;
+    --mars: #c4512b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+  }
+  #app { display: flex; height: 100vh; }
+
+  /* ---------- side panel ---------- */
+  #panel {
+    width: 260px;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--line);
+    background: var(--bg);
+    z-index: 2;
+  }
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .tabs button {
+    flex: 1;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 0;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #f5f6f8;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .tabs button[aria-selected="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #list {
+    list-style: none;
+    margin: 0;
+    padding: 6px 0;
+    overflow-y: auto;
+    flex: 1;
+  }
+  #list li button {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    padding: 9px 14px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  #list li button:hover, #list li button:focus-visible { background: #f2f4f7; outline: none; }
+  #list .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    margin-top: 4px; flex: none;
+    border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25);
+  }
+  #list .name { font-size: 14px; font-weight: 600; line-height: 1.3; }
+  #list .region { font-size: 12px; color: var(--muted); line-height: 1.3; margin-top: 2px; }
+
+  /* ---------- maps ---------- */
+  #maps { position: relative; flex: 1; }
+  .map { position: absolute; inset: 0; }
+  .map[hidden] { display: none; }
+  #map-mars { background: #000; }
+  #map-earth { background: #0b1a2a; }
+
+  .leaflet-popup-content { margin: 12px 14px; font-size: 13px; line-height: 1.45; }
+  .popup h3 { margin: 0 0 2px; font-size: 15px; }
+  .popup .region { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+  .popup p { margin: 0 0 6px; }
+  .popup img { width: 100%; max-height: 160px; object-fit: cover; border-radius: 4px; margin: 4px 0 6px; }
+  .popup a { color: var(--accent); font-weight: 600; }
+  .popup .papers { margin: 0 0 6px; padding-left: 16px; }
+  .popup .papers li { margin: 2px 0; }
+  .popup .coords { color: var(--muted); font-size: 11px; }
+
+  #status {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    background: #fff; padding: 10px 14px; border-radius: 6px; font-size: 13px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.2); z-index: 1000;
+  }
+  #status:empty { display: none; }
+
+  /* ---------- narrow screens: list becomes a scrolling strip ---------- */
+  @media (max-width: 640px) {
+    #app { flex-direction: column; }
+    #panel { width: 100%; border-right: 0; border-bottom: 1px solid var(--line); }
+    .tabs { padding: 8px; }
+    #list { display: flex; overflow-x: auto; overflow-y: hidden; padding: 0 4px 6px; flex: none; }
+    #list li button { white-space: nowrap; padding: 6px 10px; }
+    #list .region { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <div class="tabs" role="tablist" aria-label="Choose planet">
+      <button role="tab" data-planet="earth" aria-selected="false">Earth</button>
+      <button role="tab" data-planet="mars" aria-selected="false">Mars</button>
+    </div>
+    <ul id="list"></ul>
+  </aside>
+  <main id="maps">
+    <div id="map-earth" class="map" hidden></div>
+    <div id="map-mars" class="map" hidden></div>
+    <div id="status">Loading sites…</div>
+  </main>
+</div>
+
+<script>
+/* =====================================================================
+   Settings: the site list lives in sites.csv (edit that, not this file)
+   ===================================================================== */
+const DATA_FILE = 'sites.csv';
+const COLORS = { earth: '#2a7ab0', mars: '#c4512b' };
+
+/* ---------------- basemaps ---------------- */
+// Earth: standard Web Mercator tiles
+const earthLayers = {
+  'Satellite': L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    { maxZoom: 18, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics' }),
+  'Topographic': L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+    { maxZoom: 18, attribution: 'Tiles &copy; Esri' })
+};
+const earthLabels = L.tileLayer(
+  'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+  { maxZoom: 18, pane: 'overlayPane' });
+
+// Mars: NASA Mars Trek equirectangular (EPSG:4326-style) tiles
+const TREK = 'https://trek.nasa.gov/tiles/Mars/EQ/';
+const trekLayer = (id, nativeZoom, credit) => L.tileLayer(
+  TREK + id + '/1.0.0/default/default028mm/{z}/{y}/{x}.jpg',
+  { maxNativeZoom: nativeZoom, maxZoom: 10, noWrap: true,
+    bounds: [[-90, -180], [90, 180]],
+    attribution: 'NASA/JPL-Caltech Mars Trek &middot; ' + credit });
+const marsLayers = {
+  'MOLA shaded relief': trekLayer('Mars_MGS_MOLA_ClrShade_merge_global_463m', 6, 'MGS MOLA')
+};
+
+/* ---------------- maps ---------------- */
+const maps = {
+  earth: L.map('map-earth', {
+    layers: [earthLayers['Satellite'], earthLabels],
+    worldCopyJump: true, minZoom: 2
+  }),
+  mars: L.map('map-mars', {
+    crs: L.CRS.EPSG4326,
+    layers: [marsLayers['MOLA shaded relief']],
+    minZoom: 1,
+    maxBounds: [[-90, -200], [90, 200]],
+    maxBoundsViscosity: 0.8
+  })
+};
+L.control.layers(earthLayers, { 'Place labels': earthLabels }, { position: 'topright' }).addTo(maps.earth);
+L.control.scale({ position: 'bottomleft', imperial: false }).addTo(maps.earth);
+// (Leaflet's scale bar assumes Earth's radius, so it is left off the Mars map.)
+
+maps.earth.setView([30, -60], 2);
+maps.mars.setView([0, 0], 1);
+
+/* ---------------- helpers ---------------- */
+function parseCSV(text) {
+  const rows = []; let row = [], field = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else quoted = false; }
+      else field += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') { row.push(field); field = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); field = '';
+      if (row.some(v => v.trim() !== '')) rows.push(row);
+      row = [];
+    } else field += c;
+  }
+  row.push(field);
+  if (row.some(v => v.trim() !== '')) rows.push(row);
+  const head = rows.shift().map(h => h.trim().toLowerCase());
+  return rows.map(r => Object.fromEntries(head.map((h, i) => [h, (r[i] || '').trim()])));
+}
+const esc = s => String(s).replace(/[&<>"']/g, c =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (lat, lon) =>
+  `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? 'E' : 'W'}`;
+
+function popupHTML(s) {
+  let h = `<div class="popup"><h3>${esc(s.name)}</h3>`;
+  if (s.region) h += `<div class="region">${esc(s.region)}</div>`;
+  if (/^(https?:\/\/|[\w\/.-]+\.(jpe?g|png|gif|webp)$)/i.test(s.image)) h += `<img src="${esc(s.image)}" alt="${esc(s.name)}">`;
+  if (s.description) h += `<p>${esc(s.description)}</p>`;
+  if (s.link) {
+    // several papers: separate URLs (and their labels) with " | "
+    const urls = s.link.split('|').map(x => x.trim()).filter(Boolean);
+    const labels = (s.link_text || '').split('|').map(x => x.trim());
+    h += '<ul class="papers">' + urls.map((u, i) =>
+      `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(labels[i] || 'Read more')}</a></li>`).join('') + '</ul>';
+  }
+  h += `<div class="coords">${fmt(s.lat, s.lon)}</div></div>`;
+  return h;
+}
+
+/* ---------------- build ---------------- */
+const sites = { earth: [], mars: [] };
+let current = null;
+const fitted = { earth: false, mars: false };
+
+function show(planet) {
+  current = planet;
+  document.querySelectorAll('.tabs button').forEach(b =>
+    b.setAttribute('aria-selected', b.dataset.planet === planet));
+  document.getElementById('map-earth').hidden = planet !== 'earth';
+  document.getElementById('map-mars').hidden = planet !== 'mars';
+  const map = maps[planet];
+  map.invalidateSize();
+  if (!fitted[planet] && sites[planet].length) {
+    const b = L.latLngBounds(sites[planet].map(s => [s.lat, s.lon]));
+    map.fitBounds(b, { padding: [40, 40], maxZoom: planet === 'earth' ? 6 : 4 });
+    fitted[planet] = true;
+  }
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  sites[planet].forEach(s => {
+    const li = document.createElement('li');
+    li.innerHTML = `<button><span class="dot" style="background:${COLORS[planet]}"></span>
+      <span><div class="name">${esc(s.name)}</div>${s.region ? `<div class="region">${esc(s.region)}</div>` : ''}</span></button>`;
+    li.querySelector('button').onclick = () => {
+      map.flyTo([s.lat, s.lon], planet === 'earth' ? 9 : 6, { duration: 1.2 });
+      map.once('moveend', () => s.marker.openPopup());
+    };
+    list.appendChild(li);
+  });
+}
+
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b.dataset.planet));
+
+/* ---------- coordinate picker: add ?coords to the URL, then click the map ---------- */
+if (new URLSearchParams(location.search).has('coords')) {
+  Object.entries(maps).forEach(([planet, map]) => {
+    map.getContainer().style.cursor = 'crosshair';
+    map.on('click', e => {
+      let lat = e.latlng.lat, lon = e.latlng.lng;
+      lon = ((lon + 180) % 360 + 360) % 360 - 180;           // wrap to -180..180
+      const csv = `${lat.toFixed(4)},${lon.toFixed(4)}`;
+      let html = `<div class="popup"><h3>Clicked point</h3>
+        <p>lat, lon for sites.csv:<br><b style="font-size:15px;user-select:all">${csv}</b></p>
+        <div class="coords">${fmt(lat, lon)}`;
+      if (planet === 'mars') html += ` &middot; ${(((lon % 360) + 360) % 360).toFixed(2)}°E`;
+      html += '</div></div>';
+      L.popup().setLatLng(e.latlng).setContent(html).openOn(map);
+    });
+  });
+}
+
+fetch(DATA_FILE + '?v=' + Date.now(), { cache: 'no-store' })   // always get the newest list
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(text => {
+    parseCSV(text).forEach(row => {
+      const planet = row.planet.toLowerCase();
+      if (!sites[planet]) return;
+      let lat = parseFloat(row.lat), lon = parseFloat(row.lon);
+      if (isNaN(lat) || isNaN(lon)) return;
+      if (lon > 180) lon -= 360;                 // accept 0–360°E for Mars
+      const s = { ...row, lat, lon };
+      s.marker = L.circleMarker([lat, lon], {
+        radius: 8, weight: 2, color: '#fff', fillColor: COLORS[planet], fillOpacity: 0.95
+      }).bindPopup(popupHTML(s), { maxWidth: 280 })
+        .bindTooltip(s.name, { direction: 'top', offset: [0, -8] })
+        .addTo(maps[planet]);
+      sites[planet].push(s);
+    });
+    document.getElementById('status').textContent = '';
+    if (!sites.mars.length) {                    // Earth-only list: hide the planet tabs
+      document.querySelector('.tabs').style.display = 'none';
+      show('earth'); return;
+    }
+    const start = new URLSearchParams(location.search).get('planet');
+    show(start === 'earth' || start === 'mars' ? start : 'mars');
+  })
+  .catch(err => {
+    document.getElementById('status').textContent = 'Could not load ' + DATA_FILE + ' (' + err.message + ')';
+    show('mars');
+  });
+</script>
+</body>
+</html>
